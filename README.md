@@ -1,38 +1,37 @@
 # ChainShield Registry
 
-**A blockchain-based fraud wallet registry that protects people before they send money.**
+**Check before you send.** A public fraud-wallet evidence ledger: victims report scam
+wallet addresses, each report is hashed and time-stamped into a tamper-proof chain,
+and anyone can check a wallet in seconds before sending money.
 
-ChainShield Registry stores victim-reported fraud wallet addresses permanently on blockchain as tamper-proof evidence. Before sending money, anyone can check an address in seconds and get a warning if it was reported for fraud.
+Created by **MANO G** · Rathinam Technical Campus · Batch 2026–2030
 
-## The Problem
+## Run it (no terminal needed)
 
-Crypto fraud victims lose money to scam wallet addresses, but reports made to websites or private databases can be deleted, edited, or faked by whoever controls them. The next victim has no reliable way to know an address is dangerous before sending money.
+1. Extract the zip.
+2. Open the `chainshield-registry` folder in VS Code.
+3. Open `index.html` and click **Go Live** (Live Server). No `npm` commands — there is
+   no `package.json`, this is plain HTML/CSS/JavaScript.
 
-## How It Works
+## What works in this version
 
-1. **Report** — A victim reports a fraud wallet address with evidence of the scam.
-2. **Record** — The report is written to the blockchain with a timestamp. It becomes permanent and tamper-proof; nobody can delete or alter it.
-3. **Check** — Before sending money, anyone searches the address in ChainShield Registry.
-4. **Warn** — If the address was reported, the user sees a clear warning with the report details and can stop the transfer.
+- **Wallet checker** — paste any address; a reported wallet triggers a red
+  DO-NOT-SEND warning with victim count, documented loss and evidence hash,
+  plus a spoken voice alert.
+- **Evidence ledger** — pre-filled sample registry (6 records) with search,
+  risk filter and JSON export, so the list never opens empty.
+- **Victim report form** — new reports are sealed with a real SHA-256 hash linked
+  to the previous record (hash-chain), saved in the browser, and instantly
+  searchable in the checker. Reporting an already-listed wallet updates its
+  victim count and loss.
+- **API demo** — shows the JSON response an exchange or wallet app would receive.
 
-## Features
+## Honest scope
 
-- Victim fraud-address reporting with evidence
-- Permanent, time-stamped, tamper-proof on-chain records
-- Instant address check before sending money
-- Clear fraud warning with report history
-- Public and transparent — anyone can verify a report
-- API access for exchanges and wallet apps to protect their users
-
-## Why Blockchain?
-
-Without blockchain, fraud reports live in a private database that its owner can delete, edit, or fake — and victims must trust that owner. Blockchain makes every report permanent, time-stamped, and verifiable by anyone, so the evidence can never be erased.
-
-## Honest Scope
-
-ChainShield Registry is a warning and evidence system. It helps prevent future victims and preserves proof for investigation. It does not promise recovery of money already lost.
-
-## Team
-
-- **MANO G** — Rathinam Technical Campus, Coimbatore
-- AI & ML student, Batch 2026–2030
+This is a working front-end proof of concept. Sample records are demonstration
+data, reports save only in your own browser (localStorage), and the hash-chain
+runs locally. The production version moves the registry into a smart contract so
+records are permanent and publicly verifiable on-chain, adds report verification,
+and serves the paid API for exchanges and wallet apps. Basic public checking
+stays free. ChainShield warns and preserves evidence — it does not promise
+recovery of money already lost.

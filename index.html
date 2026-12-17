@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChainShield Registry — Check Before You Send</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ticker" aria-hidden="true"><div class="ticker-track">
+<span>CHECK BEFORE YOU SEND ✦ REPORTS CANNOT BE ERASED ✦ ONE REPORT PROTECTS THE NEXT VICTIM ✦ FREE PUBLIC LOOKUP ✦&nbsp;</span>
+<span>CHECK BEFORE YOU SEND ✦ REPORTS CANNOT BE ERASED ✦ ONE REPORT PROTECTS THE NEXT VICTIM ✦ FREE PUBLIC LOOKUP ✦&nbsp;</span>
+</div></div>
+
+<header class="topbar">
+  <a class="brand" href="#top"><span class="shield">⛨</span> CHAIN<span>SHIELD</span><small>REGISTRY</small></a>
+  <nav>
+    <a href="#check">Check</a><a href="#registry">Registry</a><a href="#report">Report</a><a href="#how">Why Blockchain</a><a href="#api">API</a>
+  </nav>
+  <button id="voiceBtn" class="voice-btn" type="button">🔊 Voice Alert</button>
+</header>
+
+<main id="top">
+<section class="hero" id="check">
+  <div class="hero-copy">
+    <p class="eyebrow">PUBLIC FRAUD-WALLET EVIDENCE LEDGER</p>
+    <h1>Before money<br>leaves your hand,<br><em>check the wallet.</em></h1>
+    <p class="lede">Victims report scam wallet addresses. Each report is hashed, time-stamped and locked into a chain of evidence — so the next person gets a warning <strong>before</strong> paying, not regret after.</p>
+    <div class="stats">
+      <div><b id="statReports">0</b><span>reports on record</span></div>
+      <div><b id="statVictims">0</b><span>victims protected*</span></div>
+      <div><b id="statLoss">₹0</b><span>loss documented*</span></div>
+    </div>
+    <p class="fine">*Sample registry data shown for demonstration. We warn and preserve evidence — we do not promise money recovery.</p>
+  </div>
+
+  <div class="checker" role="region" aria-label="Wallet checker">
+    <div class="checker-head"><span>⛓ WALLET CHECK</span><span class="live-dot">● LIVE REGISTRY</span></div>
+    <label for="walletInput">Paste any wallet address</label>
+    <div class="check-row">
+      <input id="walletInput" type="text" placeholder="0x… or bc1… or T…" autocomplete="off" spellcheck="false">
+      <button id="checkBtn" type="button">CHECK →</button>
+    </div>
+    <div class="chips">
+      <span>Try a sample:</span>
+      <button type="button" class="chip danger-chip" data-addr="0x7a9F3cE81bD4026aF55C19e8D3bA6071fE294cD8">⚠ Reported wallet</button>
+      <button type="button" class="chip" data-addr="0x3B5a91C04dE7f2A86c1D09bF473e5A2c68D1f907">Unknown wallet</button>
+    </div>
+    <div id="verdict" class="verdict idle" aria-live="polite">
+      <div class="stamp" id="verdictStamp">READY</div>
+      <h2 id="verdictTitle">No check yet</h2>
+      <p id="verdictText">Paste an address above. A reported wallet triggers a red warning with victim count, documented loss and the evidence hash.</p>
+      <div id="verdictMeta" class="verdict-meta"></div>
+    </div>
+  </div>
+</section>
+
+<section class="registry" id="registry">
+  <div class="section-head">
+    <div><p class="eyebrow dark">THE EVIDENCE LEDGER</p><h2>Reported wallets</h2></div>
+    <div class="registry-tools">
+      <input id="searchInput" type="search" placeholder="Search address, scam type, chain…">
+      <select id="riskFilter" aria-label="Filter by risk">
+        <option value="all">All risk levels</option><option value="critical">Critical</option>
+        <option value="high">High</option><option value="watch">Watch</option>
+      </select>
+      <button id="exportBtn" type="button">⬇ Export JSON</button>
+    </div>
+  </div>
+  <div id="cards" class="cards"></div>
+  <p id="emptyMsg" class="empty" hidden>No records match that search. Try clearing the filter.</p>
+</section>
+
+<section class="report" id="report">
+  <div class="report-copy">
+    <p class="eyebrow">VICTIM REPORT</p>
+    <h2>Your report becomes<br><em>permanent evidence.</em></h2>
+    <ol class="steps">
+      <li><b>Report</b> — wallet address, chain and what happened. No personal details are published.</li>
+      <li><b>Hash</b> — your report is fingerprinted with SHA-256 and linked to the previous record.</li>
+      <li><b>Warn</b> — anyone checking that wallet sees your warning instantly.</li>
+    </ol>
+    <div class="chain-box">
+      <span>LATEST EVIDENCE HASH</span>
+      <code id="latestHash">computing…</code>
+      <button id="copyHashBtn" type="button">Copy hash</button>
+    </div>
+  </div>
+  <form id="reportForm" class="report-form">
+    <label>Fraud wallet address<input name="address" required placeholder="0x…" autocomplete="off"></label>
+    <div class="form-row">
+      <label>Chain
+        <select name="chain"><option>Ethereum</option><option>BNB Chain</option><option>Polygon</option><option>Bitcoin</option><option>Tron</option><option>Solana</option></select>
+      </label>
+      <label>Scam type
+        <select name="scam"><option>Fake investment group</option><option>Impersonation</option><option>Double-your-money</option><option>Fake job / task scam</option><option>Phishing link</option><option>Other</option></select>
+      </label>
+    </div>
+    <label>Amount lost (₹)<input name="amount" type="number" min="0" step="1" placeholder="25000"></label>
+    <label>What happened?<textarea name="story" rows="3" required placeholder="Short description — no names, phone numbers or UPI IDs."></textarea></label>
+    <button class="submit-btn" type="submit">⛓ SEAL REPORT INTO THE LEDGER</button>
+    <p id="formMsg" class="form-msg" aria-live="polite"></p>
+  </form>
+</section>
+
+<section class="how" id="how">
+  <p class="eyebrow dark">WHY BLOCKCHAIN?</p>
+  <h2>A normal database can be edited.<br><em>Evidence cannot.</em></h2>
+  <div class="how-grid">
+    <article><span>01</span><h3>Tamper-proof</h3><p>Without blockchain, whoever controls the database can delete, edit or fake a report. On-chain, the record is permanent — a scammer cannot pressure anyone into erasing it.</p></article>
+    <article><span>02</span><h3>Time-stamped proof</h3><p>Every report carries a public timestamp, so victims and cyber police can prove the warning existed before later victims paid.</p></article>
+    <article><span>03</span><h3>Open to everyone</h3><p>Anyone can read and verify the registry. No single company decides who gets warned — that is what makes it a public good.</p></article>
+  </div>
+</section>
+
+<section class="api" id="api">
+  <div>
+    <p class="eyebrow">FOR EXCHANGES &amp; WALLET APPS</p>
+    <h2>Who pays?<br><em>Platforms that protect users.</em></h2>
+    <p>Basic checking stays free for the public forever. Exchanges, wallet apps and banks pay for the high-volume fraud-check API, real-time alerts and verified-report dashboards — so their users get warned inside the app, before the transfer.</p>
+    <button id="apiDemoBtn" type="button" class="api-btn">▶ Run API demo</button>
+  </div>
+  <pre id="apiOut" class="api-out">// Press “Run API demo”
+// GET /v1/check/0x7a9F…cD8</pre>
+</section>
+</main>
+
+<footer>
+  <b>⛨ CHAINSHIELD REGISTRY</b>
+  <span>Check before you send. One report can save many families.</span>
+  <span>Created by MANO G · Rathinam Technical Campus</span>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
