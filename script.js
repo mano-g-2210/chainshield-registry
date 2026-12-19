@@ -42,7 +42,11 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.targe
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
 /* flow */
-$('enterBtn').onclick=()=>{$('arrival').classList.remove('active');$('loginScreen').classList.add('active');$('userId').focus()};
+/* lamp login — dark room, pull the cord */
+(function(){const ff=$('fireflies');for(let i=0;i<26;i++){const f=document.createElement('i');const s=2.5+Math.random()*3.5;f.style.cssText=`left:${Math.random()*100}%;top:${35+Math.random()*62}%;width:${s}px;height:${s}px;animation-duration:${6+Math.random()*7}s;animation-delay:${-Math.random()*8}s`;ff.appendChild(f)}})();
+function setLamp(on){const room=$('loginScreen');room.classList.toggle('lit',on);$('lampCord').setAttribute('aria-pressed',on);$('lampCord').setAttribute('aria-label',on?'Pull the cord to switch off the lamp':'Pull the cord to switch on the lamp');$('loginForm').setAttribute('aria-hidden',!on);['userId','password','togglePass','loginBtn'].forEach(id=>$(id).tabIndex=on?0:-1);if(on)setTimeout(()=>$('userId').focus(),650)}
+$('lampCord').onclick=()=>{const cord=$('lampCord');cord.classList.add('pulled');setTimeout(()=>cord.classList.remove('pulled'),320);const on=!$('loginScreen').classList.contains('lit');setLamp(on);if(on)speak('Welcome back, admin.')};
+$('enterBtn').onclick=()=>{$('arrival').classList.remove('active');$('loginScreen').classList.add('active');setLamp(false);$('lampCord').focus()};
 $('togglePass').onclick=()=>{const p=$('password');p.type=p.type==='password'?'text':'password'};
 async function sha256(text){if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}let h=0;for(const ch of text)h=((h<<5)-h+ch.charCodeAt(0))|0;return'fallback-'+Math.abs(h).toString(16)}
 const FALLBACK_HASH='7e77f7b1a0fae60588eb74dd38365408a8dd1f4010b2f4907efe1b34fa6038fa';
@@ -56,7 +60,7 @@ $('loginBtn').textContent='LOGIN →';
 if(!ok){$('loginMsg').textContent='Incorrect User ID or password.';$('loginForm').classList.remove('shake');void $('loginForm').offsetWidth;$('loginForm').classList.add('shake');$('password').value='';return}
 openApp();speak('Welcome to ChainShield Registry. Check before you send.')});
 function openApp(){$('arrival').classList.remove('active');$('loginScreen').classList.remove('active');$('app').hidden=false;initData();loadRecords();checkBackend()}
-$('logoutBtn').onclick=()=>{sessionToken='';sessionStorage.removeItem('chainshield-token');$('password').value='';$('app').hidden=true;$('loginScreen').classList.add('active')};
+$('logoutBtn').onclick=()=>{sessionToken='';sessionStorage.removeItem('chainshield-token');$('password').value='';$('app').hidden=true;$('loginScreen').classList.add('active');setLamp(false);$('lampCord').focus()};
 if(location.hash==='#demo'){sessionToken='local';openApp()}
 
 /* backend status + records */

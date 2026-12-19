@@ -26,15 +26,26 @@
 </section>
 
 <!-- ═══ ADMIN LOGIN ═══ -->
-<section id="loginScreen" class="screen">
-  <div class="login-ghost" aria-hidden="true">ADMIN</div>
-  <form id="loginForm" class="login-card tilt">
+<section id="loginScreen" class="screen lamp-room">
+  <div class="room-glow" aria-hidden="true"></div>
+  <div class="fireflies" id="fireflies" aria-hidden="true"></div>
+  <div class="lamp-scene">
+    <div class="lamp" id="lamp">
+      <div class="lamp-cone" aria-hidden="true"></div>
+      <div class="lamp-shade" aria-hidden="true"><i class="lamp-bulb"></i></div>
+      <div class="lamp-stem" aria-hidden="true"></div>
+      <div class="lamp-base" aria-hidden="true"></div>
+      <button type="button" class="lamp-cord" id="lampCord" aria-pressed="false" aria-label="Pull the cord to switch on the lamp"><span class="cord-line"></span><span class="cord-knob"></span></button>
+    </div>
+    <p class="lamp-hint" id="lampHint">Pull the cord ↓</p>
+  </div>
+  <form id="loginForm" class="login-card lamp-card" aria-hidden="true">
     <div class="login-shield" aria-hidden="true">⛨</div>
     <p class="eyebrow coral">ADMIN COMMAND · RESTRICTED</p>
-    <h2>Admin<br><em>Login</em></h2>
-    <label>User ID<input id="userId" autocomplete="username" placeholder="Enter user ID" required></label>
-    <label>Password<span class="pass-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required><button type="button" id="togglePass" aria-label="Show password">👁</button></span></label>
-    <button class="btn gold magnetic" type="submit" id="loginBtn">UNLOCK REGISTRY →</button>
+    <h2>Welcome<br><em>Back</em></h2>
+    <label>User ID<input id="userId" autocomplete="username" placeholder="Enter user ID" required tabindex="-1"></label>
+    <label>Password<span class="pass-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required tabindex="-1"><button type="button" id="togglePass" aria-label="Show password" tabindex="-1">👁</button></span></label>
+    <button class="btn gold magnetic" type="submit" id="loginBtn" tabindex="-1">UNLOCK REGISTRY →</button>
     <p id="loginMsg" class="msg" aria-live="polite"></p>
     <p class="credit dark">Created by MANO G · Every login attempt is recorded</p>
   </form>
