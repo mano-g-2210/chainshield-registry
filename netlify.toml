@@ -1,0 +1,31 @@
+# ChainShield Registry — Created by MANO G
+# Backend: Netlify Functions + Netlify Blobs storage (login records + reports)
+[build]
+  publish = "."
+  functions = "netlify/functions"
+[functions]
+  node_bundler = "esbuild"
+[[redirects]]
+  from = "/api/login"
+  to = "/.netlify/functions/login"
+  status = 200
+[[redirects]]
+  from = "/api/login-records"
+  to = "/.netlify/functions/login-records"
+  status = 200
+[[redirects]]
+  from = "/api/health"
+  to = "/.netlify/functions/health"
+  status = 200
+[[redirects]]
+  from = "/api/report"
+  to = "/.netlify/functions/report"
+  status = 200
+[[redirects]]
+  from = "/api/reports"
+  to = "/.netlify/functions/reports"
+  status = 200
+[[redirects]]
+  from = "/api/check"
+  to = "/.netlify/functions/check"
+  status = 200
