@@ -44,7 +44,7 @@
 <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
 <header class="topbar">
   <a class="brand" href="#top"><span class="brand-shield">⛨</span> CHAIN<em>SHIELD</em><small>REGISTRY · EVIDENCE VAULT</small></a>
-  <nav><a href="#check">Check</a><a href="#radar">Radar</a><a href="#scanner">Scam Scanner</a><a href="#dashboard">Dashboard</a><a href="#registry">Ledger</a><a href="#report">Report</a><a href="#api">API</a></nav>
+  <nav><a href="#check">Check</a><a href="#radar">Radar</a><a href="#scanner">Scam Scanner</a><a href="#dashboard">Dashboard</a><a href="#registry">Ledger</a><a href="#report">Report</a><a href="#contract">Smart Contract</a><a href="#api">API</a></nav>
   <div class="top-actions"><button id="voiceBtn" class="chip-btn">🔊 Voice</button><button id="logoutBtn" class="chip-btn danger">Logout</button></div>
 </header>
 
@@ -211,6 +211,20 @@
     <div class="compare-col good tilt"><h3>⛨ ChainShield ledger</h3><ul><li>Every report permanent &amp; time-stamped</li><li>Hash chain exposes any tampering</li><li>Nobody — not even us — can erase a warning</li><li>Anyone can verify, free, forever</li></ul></div>
   </div>
   <div class="workflow" aria-label="Workflow"><div>REPORT</div><i>→</i><div>HASH</div><i>→</i><div>CHAIN</div><i>→</i><div>CHECK</div><i>→</i><div>WARN</div></div>
+</section>
+
+<!-- SMART CONTRACT -->
+<section class="contract reveal" id="contract">
+  <p class="eyebrow gold">⛓ SOLIDITY SMART CONTRACT</p><h2>Not a promise.<br><em>Code that cannot delete.</em></h2>
+  <p class="contract-lede">ChainShield ships with a real Solidity contract — <code>contracts/ChainShieldRegistry.sol</code> — in this very repository. Reports sealed on-chain are append-only: there is <b>no edit function and no delete function</b>, not even for the owner. A moderator can only attach a review status.</p>
+  <div class="contract-grid">
+    <article class="contract-card tilt k1"><span>✍️</span><code>reportFraudWallet()</code><p>A victim seals a fraud wallet forever — hash-chained to the previous report, one report per reporter per wallet.</p></article>
+    <article class="contract-card tilt k2"><span>🔍</span><code>checkWallet()</code><p>Free read-only check before sending: risk level, DoNotSend recommendation, victim count, total loss, timestamps.</p></article>
+    <article class="contract-card tilt k3"><span>🎚️</span><code>riskScore()</code><p>The same 0–100 score as the check console above, computed on-chain from reports, verifications and loss.</p></article>
+    <article class="contract-card tilt k4"><span>🛡️</span><code>setReportStatus()</code><p>Moderators label reports UnderReview / Verified / Disputed. The evidence itself can never be touched.</p></article>
+  </div>
+  <div class="workflow" aria-label="On-chain workflow"><div>REPORT</div><i>→</i><div>SEAL</div><i>→</i><div>HASH-CHAIN</div><i>→</i><div>CHECK</div><i>→</i><div>DO NOT SEND</div></div>
+  <p class="fine contract-note">Compiled with Solidity 0.8.28 and runtime-tested on a local EVM (duplicate reports blocked, risk escalation, hash-chain links, moderator guard). Deploy guide for Remix + Sepolia testnet is in <code>contracts/README.md</code>; the compiled ABI ships beside the contract.</p>
 </section>
 
 <!-- API -->

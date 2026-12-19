@@ -36,6 +36,12 @@ Crypto fraud victims lose money to scam wallet addresses, but reports in private
   - `GET /api/check?address=…` — fraud-check API for exchanges and wallet apps
   - `GET /api/health` — backend status
 - Voice alert, fully responsive, reduced-motion respected
+- **Solidity smart contract (`contracts/ChainShieldRegistry.sol`)** — the on-chain evidence registry:
+  - `reportFraudWallet()` seals victim reports forever, hash-chained, one report per reporter per wallet
+  - `checkWallet()` / `riskScore()` — free read-only warning check, 0–100 score matching the website gauge
+  - `setReportStatus()` — moderator review labels only; **no edit or delete function exists, even for the owner**
+  - Compiled clean with Solidity 0.8.28 (optimizer on, ≈9.6 KB bytecode), ABI in `contracts/ChainShieldRegistry.abi.json`, runtime-tested on a local EVM
+  - Deploy guide (Remix + Sepolia testnet) in `contracts/README.md`
 
 ## Why Blockchain?
 
@@ -51,4 +57,4 @@ Connect this repository to a Netlify site (build publish `.`, functions `netlify
 
 ## Honest Scope
 
-ChainShield Registry is a warning and evidence system. It helps prevent future victims and preserves proof for investigation. It does not promise recovery of money already lost. The current build stores reports and login records in the Netlify Blobs database and seals them with a SHA-256 hash chain; production deployment writes the same evidence records to a public blockchain via a smart contract.
+ChainShield Registry is a warning and evidence system. It helps prevent future victims and preserves proof for investigation. It does not promise recovery of money already lost. The website stores reports and login records in the Netlify Blobs database and seals them with a SHA-256 hash chain, and the repository now includes the production Solidity smart contract (`contracts/ChainShieldRegistry.sol`) that writes the same evidence records to a public blockchain. The contract is compiled and runtime-tested; putting it on a live network is a one-time deploy step (Remix + MetaMask, testnet first — see `contracts/README.md`) that needs a wallet with gas funds.
