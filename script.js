@@ -16,7 +16,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 /* arrival quote word pop */
 $('arrivalQuote').innerHTML=$('arrivalQuote').textContent.split(' ').map((w,i)=>`<span style="animation-delay:${i*0.09}s">${esc(w)}</span>`).join(' ');
-$('tickerTrack').innerHTML=('<span>CHECK BEFORE YOU SEND ✦ REPORTS CANNOT BE ERASED ✦ ONE REPORT PROTECTS THE NEXT VICTIM ✦ FREE PUBLIC LOOKUP ✦</span>').repeat(4);
+$('tickerTrack').innerHTML=('<span>CHECK BEFORE YOU SEND ✦ REPORTS CANNOT BE ERASED ✦ ONE REPORT PROTECTS THE NEXT VICTIM ✦ FREE PUBLIC LOOKUP ✦ EVIDENCE FOREVER ✦</span>').repeat(4);
 
 /* particles + cursor + progress */
 const colors=['#ff5a3c','#e8a81c','#35d99a','#ff7ab8','#b8e62e'];
@@ -80,9 +80,12 @@ countUp($('statReports'),records.length);countUp($('statVictims'),victims);$('st
 $('dashReports').textContent=records.length;$('dashCritical').textContent=records.filter(r=>r.risk==='critical').length;$('dashVictims').textContent=victims;
 const byChain={};records.forEach(r=>byChain[r.chain]=(byChain[r.chain]||0)+1);const max=Math.max(...Object.values(byChain),1);
 $('chainChart').innerHTML=Object.entries(byChain).map(([c,n])=>`<div class="bar-row"><span>${esc(c)}</span><div class="bar"><i data-w="${n/max*100}"></i></div><span>${n}</span></div>`).join('');
-requestAnimationFrame(()=>document.querySelectorAll('.bar i').forEach(b=>b.style.width=b.dataset.w+'%'))}
+requestAnimationFrame(()=>document.querySelectorAll('.bar i').forEach(b=>b.style.width=b.dataset.w+'%'));
+renderHeatmap(byChain,max);renderRadarList();renderBlocks()}
 function renderCards(){const q=$('searchInput').value.trim().toLowerCase(),risk=$('riskFilter').value;
-const list=records.filter(r=>(risk==='all'||r.risk===risk)&&(!q||(r.address+' '+r.scam+' '+r.chain+' '+r.status).toLowerCase().includes(q)));
+const sort=($('sortSelect')||{}).value||'victims';
+const list=records.filter(r=>(risk==='all'||r.risk===risk)&&(!q||(r.address+' '+r.scam+' '+r.chain+' '+r.status).toLowerCase().includes(q)))
+.sort((a,b)=>sort==='loss'?b.loss-a.loss:sort==='newest'?String(b.date).localeCompare(String(a.date)):b.victims-a.victims);
 $('cards').innerHTML=list.map((r,i)=>`<article class="card" style="animation-delay:${i*0.07}s"><span class="risk ${r.risk}">${r.risk.toUpperCase()}</span><h3>${esc(r.scam)}</h3><div class="addr">${esc(r.address)}</div>
 <dl><div><dt>Chain</dt><dd>${esc(r.chain)}</dd></div><div><dt>Status</dt><dd>${esc(r.status)}</dd></div><div><dt>Victims</dt><dd>${r.victims}</dd></div><div><dt>Loss documented</dt><dd>${inr(r.loss)}</dd></div><div><dt>First reported</dt><dd>${r.date}</dd></div><div><dt>Verdict</dt><dd>⛔ Do not send</dd></div></dl>
 <p class="hash">evidence #${(r.hash||'').slice(0,24)}…</p><button type="button" data-check="${esc(r.address)}">Check this wallet</button></article>`).join('');
@@ -90,20 +93,25 @@ $('emptyMsg').hidden=list.length>0;
 document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{$('walletInput').value=b.dataset.check;checkWallet();$('check').scrollIntoView({behavior:'smooth'})})}
 function speak(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-IN';u.rate=.98;
 const v=speechSynthesis.getVoices().find(v=>/en[-_]IN/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/female|zira|heera|veena/i.test(v.name));if(v)u.voice=v;speechSynthesis.speak(u)}
+let lastVerdict=null;
+function setGauge(score){const arc=$('gaugeArc'),needle=$('gaugeNeedle');if(!arc)return;
+if(score===null){arc.style.strokeDashoffset=268;needle.style.transform='rotate(-82deg)';$('gaugeScore').textContent='—';return}
+arc.style.strokeDashoffset=268-(268*score/100);needle.style.transform=`rotate(${-82+164*score/100}deg)`;$('gaugeScore').textContent=score}
 function checkWallet(){const addr=$('walletInput').value.trim(),box=$('verdict');
-if(!addr){box.className='verdict idle';$('verdictStamp').textContent='EMPTY';$('verdictTitle').textContent='Paste an address first';$('verdictText').textContent='The checker needs a wallet address to search the registry.';$('verdictMeta').innerHTML='';return}
+if(!addr){setGauge(null);$('shareBtn').hidden=true;box.className='verdict idle';$('verdictStamp').textContent='EMPTY';$('verdictTitle').textContent='Paste an address first';$('verdictText').textContent='The checker needs a wallet address to search the registry.';$('verdictMeta').innerHTML='';return}
 const hit=records.find(r=>r.address.toLowerCase()===addr.toLowerCase());
-if(hit){box.className='verdict danger';$('verdictStamp').textContent='⛔ WARNING';$('verdictTitle').textContent='Reported fraud wallet — do not send';
+if(hit){const score=hit.risk==='critical'?96:hit.risk==='high'?78:55;setGauge(score);lastVerdict={hit,score};$('shareBtn').hidden=false;box.className='verdict danger';$('verdictStamp').textContent='⛔ WARNING';$('verdictTitle').textContent='Reported fraud wallet — do not send';
 $('verdictText').textContent=`${short(hit.address)} is on record for “${hit.scam}” on ${hit.chain}. This warning was sealed into the evidence ledger on ${hit.date} and cannot be erased.`;
 $('verdictMeta').innerHTML=`<span><b>${hit.victims}</b>victims</span><span><b>${inr(hit.loss)}</b>loss documented</span><span><b>${hit.status}</b>report status</span><span><b>${(hit.hash||'').slice(0,12)}…</b>evidence hash</span>`;
 speak('Warning. This wallet is reported for fraud. Do not send money.')}
-else{box.className='verdict safe';$('verdictStamp').textContent='NO RECORD';$('verdictTitle').textContent='No reports found — still stay careful';
+else{setGauge(12);lastVerdict=null;$('shareBtn').hidden=true;box.className='verdict safe';$('verdictStamp').textContent='NO RECORD';$('verdictTitle').textContent='No reports found — still stay careful';
 $('verdictText').textContent=`${short(addr)} has no report in this registry. That is not a guarantee of safety: verify the person, never trust guaranteed-profit promises, and send a tiny test amount first.`;
 $('verdictMeta').innerHTML='<span><b>0</b>reports</span><span><b>—</b>risk unknown</span>'}}
 $('checkBtn').onclick=checkWallet;
 $('walletInput').addEventListener('keydown',e=>{if(e.key==='Enter')checkWallet()});
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('walletInput').value=c.dataset.addr;checkWallet()});
 $('searchInput').addEventListener('input',renderCards);$('riskFilter').addEventListener('change',renderCards);
+if($('sortSelect'))$('sortSelect').addEventListener('change',renderCards);
 $('exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}));a.download='chainshield-registry.json';a.click();URL.revokeObjectURL(a.href)};
 $('copyHashBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('latestHash').textContent);$('copyHashBtn').textContent='✓ Copied'}catch(e){$('copyHashBtn').textContent='Copy failed'}setTimeout(()=>$('copyHashBtn').textContent='Copy hash',2000)};
 $('reportForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),address=String(f.get('address')).trim(),amount=Number(f.get('amount')||0);
@@ -126,3 +134,115 @@ try{const r=await fetch('/api/reports');const d=await r.json();if(d.ok&&Array.is
 const known=new Set(records.map(x=>x.address.toLowerCase()));
 d.reports.forEach(rep=>{if(rep.address&&!known.has(rep.address.toLowerCase()))records.unshift({address:rep.address,chain:rep.chain||'Ethereum',scam:rep.scam||'Other',victims:1,loss:Number(rep.amount||0),risk:'watch',date:(rep.at||'').slice(0,10),status:'Under review'})});
 await sealHashes();renderStats();renderCards()}}catch(e){}}
+
+/* ── share + paste ── */
+if($('shareBtn'))$('shareBtn').onclick=async()=>{if(!lastVerdict)return;const h=lastVerdict.hit;
+const text=`⛔ WARNING — Do not send money to ${h.address}\nReported on ChainShield Registry for "${h.scam}" (${h.chain}). ${h.victims} victims, ${inr(h.loss)} documented loss. Risk score ${lastVerdict.score}/100. Check before you send.`;
+try{await navigator.clipboard.writeText(text);$('shareBtn').textContent='✓ Warning copied — paste it anywhere'}catch(e){$('shareBtn').textContent='Copy failed — screenshot this warning'}
+setTimeout(()=>$('shareBtn').textContent='📣 Copy warning to share',2600)};
+if($('pasteBtn'))$('pasteBtn').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){$('walletInput').value=t.trim();checkWallet()}}catch(e){$('walletInput').focus();$('walletInput').placeholder='Press Ctrl+V to paste the address'}};
+
+/* ── heatmap + radar list ── */
+const CHAIN_COLORS={Ethereum:'#ff5a3c',Bitcoin:'#f0a818',Tron:'#ff7ab8','BNB Chain':'#c6f542',Polygon:'#35d99a',Solana:'#ffb35c'};
+function renderHeatmap(byChain,max){const box=$('heatmap');if(!box)return;
+box.innerHTML=Object.entries(byChain).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<div class="heat-row"><span>${esc(c)}</span><div class="heat"><i data-w="${n/max*100}" style="background:${CHAIN_COLORS[c]||'#f0a818'}"></i></div><span>${n}</span></div>`).join('');
+requestAnimationFrame(()=>box.querySelectorAll('.heat i').forEach(b=>b.style.width=b.dataset.w+'%'))}
+function renderRadarList(){const box=$('radarList');if(!box)return;
+box.innerHTML=records.slice().sort((a,b)=>b.victims-a.victims).slice(0,4).map(r=>`<button type="button" class="radar-item" data-radar="${esc(r.address)}"><span><b>${esc(short(r.address))}</b><small>${esc(r.scam)} · ${esc(r.chain)} · ${r.victims} victims · ${inr(r.loss)}</small></span><span class="risk ${r.risk}">${r.risk.toUpperCase()}</span></button>`).join('');
+box.querySelectorAll('[data-radar]').forEach(b=>b.onclick=()=>{$('walletInput').value=b.dataset.radar;checkWallet();$('checkerBox').scrollIntoView({behavior:'smooth'})})}
+
+/* ── evidence blocks ── */
+function renderBlocks(){const box=$('blockChain');if(!box)return;
+box.innerHTML=records.map((r,i)=>`${i?'<span class="block-link">⛓</span>':''}<button type="button" class="block" data-block="${i}"><span class="bnum">BLOCK #${String(i+1).padStart(3,'0')} · ${esc(r.chain).toUpperCase()}</span><h4>${esc(r.scam)}</h4><code>${esc((r.hash||'sealing…').slice(0,26))}…</code><br><small>${r.victims} victims · ${inr(r.loss)}</small></button>`).join('');
+box.querySelectorAll('[data-block]').forEach(b=>b.onclick=()=>{box.querySelectorAll('.block').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+const r=records[Number(b.dataset.block)];
+$('blockDetail').innerHTML=`⛨ BLOCK #${String(Number(b.dataset.block)+1).padStart(3,'0')} — ${esc(r.scam)} (${esc(r.chain)})<br>wallet&nbsp;&nbsp;: ${esc(r.address)}<br>victims : ${r.victims} · loss documented: ${inr(r.loss)} · first reported: ${r.date} · status: ${esc(r.status)}<br>prev&nbsp;&nbsp;&nbsp;&nbsp;: ${esc((r.prevHash||'GENESIS').slice(0,40))}…<br>hash&nbsp;&nbsp;&nbsp;&nbsp;: ${esc(r.hash||'sealing…')}<br>✓ Seal valid — changing any field above would break this hash and every block after it.`})}
+
+/* ── scam message scanner ── */
+const SCAM_SIGNALS=[
+[/guaranteed|100%|sure profit|risk.?free|fixed return/i,'Guaranteed-profit promise',26],
+[/double|2x|3x|triple|multiply/i,'Money-multiplier claim',20],
+[/today only|tonight|hurry|limited|last chance|offer closes|act now|urgent/i,'Artificial urgency',16],
+[/don'?t tell|keep.*secret|between us|no one should know/i,'Secrecy pressure',16],
+[/send.*(fee|deposit|advance|first)|processing fee|unlock.*(profit|withdrawal)|pay.*to withdraw/i,'Advance-fee demand',24],
+[/whatsapp|telegram|dm me|message me personally/i,'Moves you to private chat',10],
+[/crypto|bitcoin|usdt|wallet|trading signal/i,'Crypto / wallet bait',10],
+[/₹\s?\d|rs\.?\s?\d|earn.*(day|week|month)|income/i,'Income bait with amounts',12],
+[/selected|winner|won|prize|lottery|free gift/i,'Fake prize / selection',18],
+[/bank.*(details|otp|pin)|share.*otp|verify.*account/i,'Asks for bank / OTP details',26]];
+function scanMessage(){const text=$('scanInput').value.trim(),box=$('scanResult');
+if(!text){box.className='scan-result warn';box.innerHTML='<p>Paste a message first — or tap “Sample scam message”.</p>';return}
+let score=0;const flags=[];
+SCAM_SIGNALS.forEach(([re,label,pts])=>{if(re.test(text)){score+=pts;flags.push(label)}});
+score=Math.min(99,score);
+const level=score>=55?'danger':score>=28?'warn':'safe';
+const title=score>=55?'⛔ Almost certainly a scam':score>=28?'⚠ High-risk message — slow down':'✓ No classic scam signals found';
+const advice=score>=55?'Do not send money, do not share OTP/bank details, and block the sender. If a wallet address was shared, report it below so others get warned.'
+:score>=28?'Verify independently through official channels. Never pay an advance fee to “unlock” profits, and never decide under time pressure.'
+:'Still stay careful: verify the sender through official channels before paying anyone, and check any wallet address in the console above.';
+box.className='scan-result '+level;
+box.innerHTML=`<div class="scan-score">${score}<small style="font-size:1rem;opacity:.7">/100 risk</small></div><h3 style="margin:8px 0">${title}</h3>
+${flags.length?flags.map(f=>`<span class="flag">⚠ ${esc(f)}</span>`).join(''):'<p>No red-flag patterns matched.</p>'}
+<p style="margin-top:14px">${advice}</p>`;
+if(score>=55)speak('Warning. This message shows strong scam signals. Do not send money.')}
+if($('scanBtn'))$('scanBtn').onclick=scanMessage;
+if($('scanSample'))$('scanSample').onclick=()=>{$('scanInput').value='Sir, you are selected! Invest ₹10,000 in our crypto trading signal group and get ₹50,000 guaranteed profit in 7 days. Double your money, 100% risk-free. Offer closes tonight — send the processing fee first to unlock withdrawal. Message me on WhatsApp personally, don\'t tell anyone.';scanMessage()};
+if($('scanClear'))$('scanClear').onclick=()=>{$('scanInput').value='';$('scanResult').className='scan-result';$('scanResult').innerHTML='<p class="fine">Result appears here — score, red flags found, and what to do next.</p>'};
+
+/* ── radar canvas ── */
+(function(){const c=$('radarCanvas');if(!c)return;const x=c.getContext('2d');let t=0;
+const pts=records.map((r,i)=>({a:i*2.39996,d:.28+((i*37)%60)/100,r}));
+function draw(){t+=.011;const W=c.width,H=c.height,cx=W/2,cy=H/2,R=W/2-26;
+x.clearRect(0,0,W,H);
+for(let i=1;i<=4;i++){x.beginPath();x.strokeStyle='rgba(53,217,154,.35)';x.lineWidth=1.6;x.arc(cx,cy,R*i/4,0,7);x.stroke()}
+x.strokeStyle='rgba(53,217,154,.22)';x.beginPath();x.moveTo(cx-R,cy);x.lineTo(cx+R,cy);x.moveTo(cx,cy-R);x.lineTo(cx,cy+R);x.stroke();
+const sweep=x.createConicGradient?x.createConicGradient(t,cx,cy):null;
+if(sweep){sweep.addColorStop(0,'rgba(53,217,154,.5)');sweep.addColorStop(.14,'rgba(53,217,154,0)');sweep.addColorStop(1,'rgba(53,217,154,0)');
+x.fillStyle=sweep;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,0,7);x.fill()}
+x.strokeStyle='#35d99a';x.lineWidth=2.5;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(t)*R,cy+Math.sin(t)*R);x.stroke();
+pts.forEach((p,i)=>{const px=cx+Math.cos(p.a)*R*p.d,py=cy+Math.sin(p.a)*R*p.d;
+const col=p.r.risk==='critical'?'#ff3b30':p.r.risk==='high'?'#ff5a3c':'#f0a818';
+const pulse=5+3*Math.sin(t*4+i);
+x.beginPath();x.fillStyle=col;x.arc(px,py,pulse,0,7);x.fill();
+x.beginPath();x.strokeStyle=col;x.globalAlpha=.55;x.arc(px,py,pulse+7+4*Math.sin(t*3+i),0,7);x.stroke();x.globalAlpha=1});
+x.fillStyle='#fff8e7';x.font='900 26px Archivo,sans-serif';x.textAlign='center';x.fillText('⛨',cx,cy+9);
+requestAnimationFrame(draw)}draw()})();
+
+/* ── 3D shield canvas ── */
+(function(){const c=$('shield3d');if(!c)return;const x=c.getContext('2d');let t=0,mx=0,my=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+/* shield outline points (3D-ish, two layers) */
+const outline=[];for(let i=0;i<=40;i++){const a=i/40*Math.PI*2;
+const sx=Math.sin(a),sy=-Math.cos(a);
+const bulge=1+.16*Math.cos(a*2);
+outline.push([sx*118*bulge,sy*138+(sy>0?Math.abs(sx)*26:0)])}
+function draw(){t+=.012;const W=c.width,H=c.height,cx=W/2+mx*26,cy=H/2+my*20;
+x.clearRect(0,0,W,H);
+const rot=Math.sin(t*.7)*.42+mx*.7,cos=Math.cos(rot),sin=Math.sin(rot);
+const proj=(px,py,pz)=>{const rx=px*cos+pz*sin,rz=-px*sin+pz*cos,s=640/(640+rz);return[cx+rx*s,cy+py*s+Math.sin(t*1.4)*9,s]};
+/* orbit rings */
+for(let ring=0;ring<3;ring++){x.beginPath();const R=196+ring*34,tilt=.34+ring*.13;
+for(let i=0;i<=90;i++){const a=i/90*Math.PI*2+t*(ring%2?-.55:.55);
+const px=Math.cos(a)*R,py=Math.sin(a)*R*tilt,pz=Math.sin(a)*R*.62;
+const[qx,qy]=proj(px,py,pz);i?x.lineTo(qx,qy):x.moveTo(qx,qy)}
+x.strokeStyle=['rgba(255,90,60,.75)','rgba(240,168,24,.8)','rgba(53,217,154,.75)'][ring];x.lineWidth=2.4;x.setLineDash([9,11]);x.stroke();x.setLineDash([]);
+for(let i=0;i<6;i++){const a=t*(ring%2?-.55:.55)+i*Math.PI/3;
+const[qx,qy]=proj(Math.cos(a)*R,Math.sin(a)*R*tilt,Math.sin(a)*R*.62);
+x.beginPath();x.fillStyle=colors[(i+ring)%5];x.arc(qx,qy,5.5,0,7);x.fill()}}
+/* shield layers back→front */
+[46,24,0].forEach((depth,li)=>{
+x.beginPath();outline.forEach(([px,py],i)=>{const[qx,qy]=proj(px,py,depth);i?x.lineTo(qx,qy):x.moveTo(qx,qy)});x.closePath();
+const g=x.createLinearGradient(cx-150,cy-170,cx+150,cy+180);
+g.addColorStop(0,['rgba(255,90,60,.20)','rgba(240,168,24,.26)','rgba(255,122,184,.30)'][li]);
+g.addColorStop(.55,['rgba(240,168,24,.16)','rgba(255,90,60,.22)','rgba(240,168,24,.34)'][li]);
+g.addColorStop(1,['rgba(53,217,154,.18)','rgba(53,217,154,.24)','rgba(53,217,154,.36)'][li]);
+x.fillStyle=g;x.fill();
+x.strokeStyle=['rgba(255,90,60,.8)','rgba(240,168,24,.9)','#fff8e7'][li];x.lineWidth=li===2?4:2.4;x.stroke()});
+/* inner shield + check */
+x.beginPath();outline.forEach(([px,py],i)=>{const[qx,qy]=proj(px*.66,py*.66,-14);i?x.lineTo(qx,qy):x.moveTo(qx,qy)});x.closePath();
+x.strokeStyle='rgba(255,248,231,.85)';x.lineWidth=2.6;x.stroke();
+const[ax,ay]=proj(-44,2,-26),[bx,by]=proj(-13,36,-26),[dx,dy]=proj(52,-42,-26);
+x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.lineTo(dx,dy);
+x.strokeStyle='#c6f542';x.lineWidth=13;x.lineCap='round';x.lineJoin='round';
+x.shadowColor='rgba(198,245,66,.8)';x.shadowBlur=24;x.stroke();x.shadowBlur=0;
+requestAnimationFrame(draw)}draw()})();

@@ -1,1 +1,10 @@
-{"dependencies":{"@netlify/blobs":"^11.1.15"},"description":"ChainShield Registry — fraud wallet evidence registry. Created by MANO G.","name":"chainshield-registry","private":true,"type":"module","version":"2.0.0"}
+{
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  },
+  "description": "ChainShield Registry \u2014 fraud wallet evidence registry. Created by MANO G.",
+  "name": "chainshield-registry",
+  "private": true,
+  "type": "module",
+  "version": "3.0.0"
+}

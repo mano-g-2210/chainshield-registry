@@ -19,10 +19,14 @@ Crypto fraud victims lose money to scam wallet addresses, but reports in private
 
 ## Features
 
-- Arrival animation with quote → Admin login → Admin dashboard → Registry
-- Giant typography, 3D chain-orbit canvas, particles, marquee, scroll reveals, 3D tilt cards, magnetic buttons, count-up stats, animated charts
-- Wallet checker with red WARNING stamp + voice alert
-- Evidence ledger with search, risk filter and JSON export (pre-filled records, never opens empty)
+- Cinematic arrival (giant CHAIN/SHIELD typography + quote) → Admin login → Admin dashboard → Registry
+- Top cinematic UI: rotating 3D shield with orbit rings, giant outline type, multi-colour vault theme (coral/gold/mint/pink/lime, no blue), particles, marquee, scroll reveals, 3D tilt cards, magnetic buttons, count-up stats
+- Wallet check console with animated risk-score gauge, red WARNING stamp, voice alert, paste-from-clipboard and copy-warning-to-share
+- Live Threat Radar (sweeping canvas, pulsing critical wallets), chain heatmap, most-dangerous list
+- AI Scam-Message Scanner — paste a WhatsApp/Telegram/SMS message, get a 0–100 risk score with the red flags found
+- Evidence Chain blocks — tap any block to inspect its SHA-256 seal and previous-hash link
+- Evidence ledger with search, risk filter, sorting and JSON export (pre-filled records, never opens empty)
+- Victim story wall, private-database vs ledger comparison, pricing tiers, straight-answers FAQ
 - Victim report form sealed with a SHA-256 hash chain
 - Admin dashboard: totals, critical wallets, chain chart, live clock
 - **Backend database (Netlify Functions + Netlify Blobs):**
