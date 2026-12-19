@@ -10,6 +10,7 @@
 <canvas id="bg3d" aria-hidden="true"></canvas>
 <div class="particles" id="particles" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="topo" aria-hidden="true"></div>
 
 <!-- ═══ ARRIVAL ═══ -->
 <section id="arrival" class="screen active">
@@ -44,7 +45,7 @@
 <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
 <header class="topbar">
   <a class="brand" href="#top"><span class="brand-shield">⛨</span> CHAIN<em>SHIELD</em><small>REGISTRY · EVIDENCE VAULT</small></a>
-  <nav><a href="#check">Check</a><a href="#radar">Radar</a><a href="#scanner">Scam Scanner</a><a href="#dashboard">Dashboard</a><a href="#registry">Ledger</a><a href="#report">Report</a><a href="#contract">Smart Contract</a><a href="#api">API</a></nav>
+  <nav><a href="#check">Check</a><a href="#wallet">Wallet</a><a href="#radar">Radar</a><a href="#threatmap">Threat Map</a><a href="#alerts">Alerts</a><a href="#scanner">Scam Scanner</a><a href="#dashboard">Dashboard</a><a href="#registry">Ledger</a><a href="#report">Report</a><a href="#contract">Smart Contract</a><a href="#api">API</a></nav>
   <div class="top-actions"><button id="voiceBtn" class="chip-btn">🔊 Voice</button><button id="logoutBtn" class="chip-btn danger">Logout</button></div>
 </header>
 
@@ -100,6 +101,36 @@
 
 <div class="marquee-band" aria-hidden="true"><div>CHECK BEFORE YOU SEND ✦ REPORTS CANNOT BE ERASED ✦ ONE REPORT PROTECTS THE NEXT VICTIM ✦ FREE PUBLIC LOOKUP ✦ EVIDENCE FOREVER ✦&nbsp;</div></div>
 
+
+<!-- WALLET CONNECT -->
+<section class="wallet-sec reveal" id="wallet">
+  <div class="wallet-grid">
+    <div>
+      <p class="eyebrow gold">🔗 WALLET CONNECT</p>
+      <h2>Connect. Verify.<br><em>Send nothing blind.</em></h2>
+      <p class="lede">Connect MetaMask or any injected EVM wallet to check your own address against the registry and sign a free ownership proof. ChainShield never asks for a seed phrase and never moves funds.</p>
+      <div class="wallet-actions">
+        <button id="connectWalletBtn" class="btn gold magnetic">🦊 CONNECT WALLET</button>
+        <button id="checkMyWalletBtn" class="btn ghost magnetic" disabled>CHECK MY ADDRESS</button>
+        <button id="signProofBtn" class="btn ghost magnetic" disabled>✍ SIGN OWNERSHIP PROOF</button>
+      </div>
+      <p class="fine" id="walletHint">No wallet detected yet? Install MetaMask, then refresh. Signing a message is free — it is not a transaction.</p>
+    </div>
+    <div class="wallet-card tilt" aria-live="polite">
+      <div class="wallet-card-head"><span>⛨ CONNECTED WALLET</span><span id="walletStatus" class="wallet-status">● NOT CONNECTED</span></div>
+      <div class="wallet-orb" aria-hidden="true">🦊</div>
+      <code id="walletAddress">0x••••••••••••••••••••••••••••••••••••••••</code>
+      <div class="wallet-meta">
+        <span><b id="walletNetwork">—</b>network</span>
+        <span><b id="walletBalance">—</b>balance</span>
+        <span><b id="walletVerdict">—</b>registry verdict</span>
+      </div>
+      <p id="walletMsg" class="msg"></p>
+      <button id="disconnectWalletBtn" class="chip" hidden>Disconnect this session</button>
+    </div>
+  </div>
+</section>
+
 <!-- THREAT RADAR -->
 <section class="radar-sec reveal" id="radar">
   <div class="section-head light"><div><p class="eyebrow gold">LIVE THREAT RADAR</p><h2>Scam wallets,<br><em>on the radar.</em></h2></div><p class="head-note">Every sealed report becomes a blip. Critical wallets pulse red — the closer to the centre, the more victims.</p></div>
@@ -109,6 +140,17 @@
       <h3>Chain heatmap</h3><div id="heatmap" class="heatmap"></div>
       <h3 class="mt">Most dangerous right now</h3><div id="radarList" class="radar-list"></div>
     </div>
+  </div>
+</section>
+
+
+<!-- THREAT MAP -->
+<section class="threatmap-sec reveal" id="threatmap">
+  <div class="section-head light"><div><p class="eyebrow gold">🌍 GLOBAL THREAT MAP</p><h2>Fraud moves fast.<br><em>Warnings move faster.</em></h2></div><p class="head-note">Live registry records projected onto global reporting hubs. Bigger pulse = more victims. Tap a hub to filter the ledger.</p></div>
+  <div class="tmap-grid">
+    <div class="tmap-box tilt"><canvas id="threatMapCanvas" width="980" height="520"></canvas><span class="radar-tag">⛨ CHAINSHIELD THREAT MAP · LIVE REGISTRY FEED</span></div>
+    <div class="tmap-side"><h3>Reporting hubs</h3><div id="hubList" class="hub-list"></div>
+    <div class="tmap-legend"><span><i class="dot critical"></i>Critical</span><span><i class="dot high"></i>High</span><span><i class="dot watch"></i>Watch</span></div></div>
   </div>
 </section>
 
@@ -126,6 +168,34 @@
       <textarea id="scanInput" rows="5" placeholder="e.g. Sir, invest ₹10,000 today and get ₹50,000 guaranteed in 7 days. Offer closes tonight, don't tell anyone…"></textarea>
       <button id="scanBtn" class="btn gold magnetic">🔍 SCAN MESSAGE</button>
       <div id="scanResult" class="scan-result" aria-live="polite"><p class="fine">Result appears here — score, red flags found, and what to do next.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ALERTS + WATCHLIST -->
+<section class="alerts-sec reveal" id="alerts">
+  <div class="alerts-grid">
+    <div>
+      <p class="eyebrow coral">🚨 REAL-TIME ALERTS</p>
+      <h2>Watch a wallet.<br><em>Get warned instantly.</em></h2>
+      <p class="lede dark">Add any address to your watchlist. If it appears in the registry — now or when you check again — ChainShield fires a browser alert and a voice warning.</p>
+      <div class="alert-actions">
+        <button id="notifyBtn" class="btn gold magnetic">🔔 ENABLE BROWSER ALERTS</button>
+        <button id="testAlertBtn" class="chip dark">Send test alert</button>
+      </div>
+      <p class="fine" id="notifyStatus">Browser alerts are off. Your watchlist is saved on this device and synced to the backend when you subscribe.</p>
+      <form id="alertForm" class="alert-form">
+        <label>Alert me about this wallet<input id="alertAddress" placeholder="0x… wallet to watch" autocomplete="off" required></label>
+        <label>Email for platform alerts (optional)<input id="alertEmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
+        <button class="submit-btn magnetic" type="submit">🚨 WATCH + SUBSCRIBE ALERTS</button>
+        <p id="alertMsg" class="msg" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="watch-card tilt">
+      <div class="wallet-card-head"><span>👁 MY WATCHLIST</span><span id="watchCount" class="wallet-status">0 WATCHING</span></div>
+      <div id="watchList" class="watch-list"></div>
+      <button id="recheckWatchBtn" class="chip">↻ Re-check all watched wallets</button>
     </div>
   </div>
 </section>
@@ -232,7 +302,16 @@
   <div><p class="eyebrow gold">FOR EXCHANGES &amp; WALLET APPS</p><h2>Who pays?<br><em>Platforms that protect users.</em></h2>
   <p>Basic checking stays <b>free for the public forever</b> — that is the public good. Exchanges, wallet apps and banks pay for the high-volume fraud-check API, real-time alerts and verified-report dashboards, so their users get warned <b>inside the app, before the transfer.</b></p>
   <div class="price-row"><div class="price tilt"><b>FREE</b><span>Public lookup<br>for everyone</span></div><div class="price tilt hot"><b>API</b><span>Exchanges &amp; wallets<br>per-check pricing</span></div><div class="price tilt"><b>ALERTS</b><span>Real-time warnings<br>for platforms</span></div></div>
-  <button id="apiDemoBtn" class="api-btn magnetic">▶ Run API check</button></div>
+  <button id="apiDemoBtn" class="api-btn magnetic">▶ Run API check</button>
+  <div class="endpoint-grid">
+    <button class="endpoint" data-endpoint="/api/check?address=0x7a9F3cE81bD4026aF55C19e8D3bA6071fE294cD8"><b>GET</b><code>/api/check?address=…</code><span>Fraud verdict + risk score</span></button>
+    <button class="endpoint" data-endpoint="/api/reports"><b>GET</b><code>/api/reports</code><span>Latest sealed reports</span></button>
+    <button class="endpoint" data-endpoint="/api/stats"><b>GET</b><code>/api/stats</code><span>Registry totals by chain</span></button>
+    <button class="endpoint" data-endpoint="/api/health"><b>GET</b><code>/api/health</code><span>Backend status</span></button>
+    <div class="endpoint static"><b>POST</b><code>/api/report</code><span>Seal a victim report</span></div>
+    <div class="endpoint static"><b>POST</b><code>/api/alerts</code><span>Watchlist alert subscription</span></div>
+  </div>
+  <button id="copyApiBtn" class="chip">📋 Copy API base endpoints</button></div>
   <pre id="apiOut" class="api-out">// Press “Run API check”
 // GET /api/check?address=0x7a9F…cD8</pre>
 </section>

@@ -103,7 +103,7 @@ const hit=records.find(r=>r.address.toLowerCase()===addr.toLowerCase());
 if(hit){const score=hit.risk==='critical'?96:hit.risk==='high'?78:55;setGauge(score);lastVerdict={hit,score};$('shareBtn').hidden=false;box.className='verdict danger';$('verdictStamp').textContent='⛔ WARNING';$('verdictTitle').textContent='Reported fraud wallet — do not send';
 $('verdictText').textContent=`${short(hit.address)} is on record for “${hit.scam}” on ${hit.chain}. This warning was sealed into the evidence ledger on ${hit.date} and cannot be erased.`;
 $('verdictMeta').innerHTML=`<span><b>${hit.victims}</b>victims</span><span><b>${inr(hit.loss)}</b>loss documented</span><span><b>${hit.status}</b>report status</span><span><b>${(hit.hash||'').slice(0,12)}…</b>evidence hash</span>`;
-speak('Warning. This wallet is reported for fraud. Do not send money.')}
+speak('Warning. This wallet is reported for fraud. Do not send money.');if(typeof watchlist!=='undefined'&&watchlist.some(a=>a.toLowerCase()===hit.address.toLowerCase()))fireAlert('Warning. Watched wallet reported','Do not send money to '+short(hit.address)+'.')}
 else{setGauge(12);lastVerdict=null;$('shareBtn').hidden=true;box.className='verdict safe';$('verdictStamp').textContent='NO RECORD';$('verdictTitle').textContent='No reports found — still stay careful';
 $('verdictText').textContent=`${short(addr)} has no report in this registry. That is not a guarantee of safety: verify the person, never trust guaranteed-profit promises, and send a tiny test amount first.`;
 $('verdictMeta').innerHTML='<span><b>0</b>reports</span><span><b>—</b>risk unknown</span>'}}
@@ -246,3 +246,154 @@ x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.lineTo(dx,dy);
 x.strokeStyle='#c6f542';x.lineWidth=13;x.lineCap='round';x.lineJoin='round';
 x.shadowColor='rgba(198,245,66,.8)';x.shadowBlur=24;x.stroke();x.shadowBlur=0;
 requestAnimationFrame(draw)}draw()})();
+
+/* ── V4 wallet connect (MetaMask / injected EVM, no transactions) ── */
+const CHAIN_NAMES={'0x1':'Ethereum','0x38':'BNB Chain','0x89':'Polygon','0xa4b1':'Arbitrum','0xa':'Optimism','0x2105':'Base','0xaa36a7':'Sepolia Testnet'};
+let connectedWallet='';
+function walletSay(msg){if($('walletMsg'))$('walletMsg').textContent=msg}
+async function refreshWallet(){if(!window.ethereum||!connectedWallet)return;
+try{const chainId=await window.ethereum.request({method:'eth_chainId'});
+$('walletNetwork').textContent=CHAIN_NAMES[chainId]||('Chain '+parseInt(chainId,16));
+const bal=await window.ethereum.request({method:'eth_getBalance',params:[connectedWallet,'latest']});
+$('walletBalance').textContent=(parseInt(bal,16)/1e18).toFixed(4)+' ETH';
+const hit=records.find(r=>r.address.toLowerCase()===connectedWallet.toLowerCase());
+$('walletVerdict').textContent=hit?'⛔ REPORTED':'✓ NO RECORD';
+$('walletVerdict').style.color=hit?'#ff8a75':'#35d99a'}catch(e){}}
+async function connectWallet(){
+if(!window.ethereum){walletSay('No EVM wallet found in this browser. Install MetaMask, then refresh this page.');
+$('walletHint').innerHTML='Install <a href="https://metamask.io/download/" target="_blank" rel="noopener" style="color:var(--gold);font-weight:900">MetaMask</a>, create/import your wallet there (never share your seed phrase), then refresh and connect.';return}
+try{$('connectWalletBtn').textContent='CONNECTING…';
+const accounts=await window.ethereum.request({method:'eth_requestAccounts'});
+connectedWallet=(accounts&&accounts[0])||'';
+if(!connectedWallet)throw new Error('No account returned');
+$('walletAddress').textContent=connectedWallet;
+$('walletStatus').textContent='● CONNECTED';$('walletStatus').classList.add('on');
+$('connectWalletBtn').textContent='🦊 WALLET CONNECTED';
+$('checkMyWalletBtn').disabled=false;$('signProofBtn').disabled=false;$('disconnectWalletBtn').hidden=false;
+walletSay('Connected safely. ChainShield can read your address/network only — it cannot move funds.');
+await refreshWallet();speak('Wallet connected to ChainShield.')}
+catch(e){$('connectWalletBtn').textContent='🦊 CONNECT WALLET';
+walletSay(e&&e.code===4001?'Connection rejected in wallet. Tap connect again when ready.':'Wallet connection failed: '+((e&&e.message)||e))}}
+if($('connectWalletBtn'))$('connectWalletBtn').onclick=connectWallet;
+if($('checkMyWalletBtn'))$('checkMyWalletBtn').onclick=()=>{if(!connectedWallet)return;$('walletInput').value=connectedWallet;checkWallet();$('checkerBox').scrollIntoView({behavior:'smooth'})};
+if($('signProofBtn'))$('signProofBtn').onclick=async()=>{if(!window.ethereum||!connectedWallet)return;
+const message='ChainShield Registry ownership proof\nWallet: '+connectedWallet+'\nTime: '+new Date().toISOString()+'\nThis signature is free. It is not a transaction and moves no funds.';
+try{const sig=await window.ethereum.request({method:'personal_sign',params:[message,connectedWallet]});
+walletSay('✓ Ownership proof signed: '+sig.slice(0,18)+'…'+sig.slice(-8)+' (free signature, no transaction)')}
+catch(e){walletSay(e&&e.code===4001?'Signature rejected in wallet.':'Signing failed: '+((e&&e.message)||e))}};
+if($('disconnectWalletBtn'))$('disconnectWalletBtn').onclick=()=>{connectedWallet='';
+$('walletAddress').textContent='0x••••••••••••••••••••••••••••••••••••••••';
+$('walletStatus').textContent='● NOT CONNECTED';$('walletStatus').classList.remove('on');
+$('walletNetwork').textContent='—';$('walletBalance').textContent='—';$('walletVerdict').textContent='—';
+$('connectWalletBtn').textContent='🦊 CONNECT WALLET';
+$('checkMyWalletBtn').disabled=true;$('signProofBtn').disabled=true;$('disconnectWalletBtn').hidden=true;
+walletSay('Disconnected from this page. To fully revoke, remove ChainShield in your wallet connected-sites settings.')};
+if(window.ethereum&&window.ethereum.on){
+window.ethereum.on('accountsChanged',accounts=>{connectedWallet=(accounts&&accounts[0])||'';
+if(connectedWallet){$('walletAddress').textContent=connectedWallet;refreshWallet()}else if($('disconnectWalletBtn'))$('disconnectWalletBtn').click()});
+window.ethereum.on('chainChanged',()=>refreshWallet())}
+if(window.ethereum&&$('walletHint'))$('walletHint').textContent='EVM wallet detected in this browser. Tap CONNECT WALLET — signing a proof is free and is not a transaction.';
+
+/* ── V4 threat map ── */
+const HUBS=[
+{name:'India · Coimbatore',x:.685,y:.42,chains:['Ethereum','Polygon']},
+{name:'Singapore',x:.745,y:.50,chains:['Tron','Solana']},
+{name:'Dubai',x:.615,y:.38,chains:['BNB Chain']},
+{name:'London',x:.475,y:.27,chains:['Ethereum','Bitcoin']},
+{name:'New York',x:.245,y:.34,chains:['Bitcoin','Solana']},
+{name:'São Paulo',x:.335,y:.68,chains:['Polygon','Tron']},
+{name:'Sydney',x:.845,y:.72,chains:['BNB Chain','Ethereum']}];
+function hubStats(){return HUBS.map(h=>{const rs=records.filter(r=>h.chains.includes(r.chain));
+return{...h,reports:rs.length,victims:rs.reduce((s,r)=>s+Number(r.victims||0),0),
+risk:rs.some(r=>r.risk==='critical')?'critical':rs.some(r=>r.risk==='high')?'high':'watch'}})}
+function renderHubs(){const box=$('hubList');if(!box)return;
+box.innerHTML=hubStats().sort((a,b)=>b.victims-a.victims).map(h=>`<button type="button" class="hub-item" data-hub="${esc(h.chains[0])}"><span><b>📍 ${esc(h.name)}</b><small>${esc(h.chains.join(' · '))} · ${h.reports} reports</small></span><span class="hub-count">${h.victims}</span></button>`).join('');
+box.querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{$('searchInput').value=b.dataset.hub;renderCards();$('registry').scrollIntoView({behavior:'smooth'})})}
+(function(){const c=$('threatMapCanvas');if(!c)return;const x=c.getContext('2d');let t=0;
+/* dotted continents (stylised land blocks) */
+const LAND=[[.06,.18,.30,.30],[.16,.48,.13,.30],[.44,.14,.20,.24],[.46,.40,.17,.34],[.63,.16,.26,.34],[.72,.52,.16,.18],[.80,.66,.13,.16]];
+function draw(){t+=.014;const W=c.width,H=c.height;x.clearRect(0,0,W,H);
+const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0a2a1e');g.addColorStop(.55,'#170f24');g.addColorStop(1,'#2b0f1e');
+x.fillStyle=g;x.fillRect(0,0,W,H);
+x.strokeStyle='rgba(255,248,231,.09)';x.lineWidth=1;
+for(let i=1;i<12;i++){x.beginPath();x.moveTo(W*i/12,0);x.lineTo(W*i/12,H);x.stroke()}
+for(let i=1;i<7;i++){x.beginPath();x.moveTo(0,H*i/7);x.lineTo(W,H*i/7);x.stroke()}
+LAND.forEach(([lx,ly,lw,lh],li)=>{for(let gx=0;gx<lw;gx+=.016)for(let gy=0;gy<lh;gy+=.026){
+const edge=Math.sin((gx/lw)*Math.PI)*Math.cos((gy/lh-.5)*Math.PI);
+if(edge<.18)continue;
+x.beginPath();x.fillStyle=['rgba(53,217,154,.55)','rgba(240,168,24,.5)','rgba(255,122,184,.45)'][li%3];
+x.arc((lx+gx)*W,(ly+gy)*H,2.4,0,7);x.fill()}});
+const hubs=hubStats(),india=hubs[0];
+hubs.slice(1).forEach((h,i)=>{const x1=india.x*W,y1=india.y*H,x2=h.x*W,y2=h.y*H;
+const mx=(x1+x2)/2,my=Math.min(y1,y2)-70-((i*23)%50);
+x.beginPath();x.moveTo(x1,y1);x.quadraticCurveTo(mx,my,x2,y2);
+x.strokeStyle='rgba(240,168,24,.55)';x.lineWidth=2;x.setLineDash([7,9]);x.lineDashOffset=-t*46;x.stroke();x.setLineDash([]);
+const p=(t*.22+i*.17)%1,qx=(1-p)*(1-p)*x1+2*(1-p)*p*mx+p*p*x2,qy=(1-p)*(1-p)*y1+2*(1-p)*p*my+p*p*y2;
+x.beginPath();x.fillStyle='#fff8e7';x.arc(qx,qy,4,0,7);x.fill()});
+hubs.forEach((h,i)=>{const px=h.x*W,py=h.y*H;
+const col=h.risk==='critical'?'#ff3b30':h.risk==='high'?'#ff5a3c':'#f0a818';
+const R=9+Math.min(20,h.victims*.7)+3*Math.sin(t*3.4+i);
+x.beginPath();x.strokeStyle=col;x.globalAlpha=.65;x.lineWidth=2.5;x.arc(px,py,R+10+5*Math.sin(t*2.6+i),0,7);x.stroke();x.globalAlpha=1;
+x.beginPath();x.fillStyle=col;x.shadowColor=col;x.shadowBlur=22;x.arc(px,py,R*.62,0,7);x.fill();x.shadowBlur=0;
+x.fillStyle='#fff8e7';x.font='900 17px Archivo,sans-serif';x.textAlign='center';
+x.fillText(h.name.split(' · ')[0],px,py-R-16);
+x.font='800 14px "JetBrains Mono",monospace';x.fillStyle='#f0a818';
+x.fillText(h.victims+' victims',px,py+R+24)});
+requestAnimationFrame(draw)}draw()})();
+
+/* ── V4 alerts + watchlist ── */
+let watchlist=[];try{watchlist=JSON.parse(localStorage.getItem('chainshield-watchlist')||'[]')}catch(e){}
+function saveWatch(){try{localStorage.setItem('chainshield-watchlist',JSON.stringify(watchlist))}catch(e){}}
+function watchHit(addr){return records.find(r=>r.address.toLowerCase()===String(addr).toLowerCase())}
+function fireAlert(title,body){speak(title+'. '+body);
+if('Notification'in window&&Notification.permission==='granted'){
+try{new Notification('⛨ '+title,{body,tag:'chainshield-alert'})}catch(e){}}}
+function renderWatch(){const box=$('watchList');if(!box)return;
+$('watchCount').textContent=watchlist.length+' WATCHING';
+if(!watchlist.length){box.innerHTML='<div class="watch-empty">👁 No wallets watched yet.<br>Add one on the left — try the reported wallet from the check console to see the alert fire.</div>';return}
+box.innerHTML=watchlist.map((a,i)=>{const hit=watchHit(a);
+return`<div class="watch-item"><span><code>${esc(a)}</code><small>${hit?'⛔ REPORTED · '+esc(hit.scam)+' · '+hit.victims+' victims':'✓ No record right now — still watching'}</small></span><span class="risk ${hit?hit.risk:'watch'}">${hit?hit.risk.toUpperCase():'WATCHING'}</span><button type="button" data-unwatch="${i}" aria-label="Remove from watchlist">✕</button></div>`}).join('');
+box.querySelectorAll('[data-unwatch]').forEach(b=>b.onclick=()=>{watchlist.splice(Number(b.dataset.unwatch),1);saveWatch();renderWatch()})}
+function addWatch(addr){addr=String(addr||'').trim();if(!addr)return false;
+if(!watchlist.some(a=>a.toLowerCase()===addr.toLowerCase()))watchlist.unshift(addr);
+saveWatch();renderWatch();
+const hit=watchHit(addr);
+if(hit)fireAlert('Warning. Watched wallet is reported for fraud','Do not send money to '+short(addr)+'. '+hit.victims+' victims recorded.');
+return true}
+if($('alertForm'))$('alertForm').addEventListener('submit',async e=>{e.preventDefault();
+const addr=$('alertAddress').value.trim(),email=$('alertEmail').value.trim();
+addWatch(addr);
+let backend=false;
+try{const r=await fetch('/api/alerts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({address:addr,email})});
+backend=r.ok}catch(err){}
+$('alertMsg').textContent='🚨 Watching '+short(addr)+(backend?' — alert subscription stored in the backend database.':' — saved on this device; backend syncs on the live site.');
+e.target.reset()});
+if($('notifyBtn'))$('notifyBtn').onclick=async()=>{
+if(!('Notification'in window)){$('notifyStatus').textContent='This browser does not support notifications. Voice alerts still work.';return}
+const perm=await Notification.requestPermission();
+$('notifyStatus').textContent=perm==='granted'?'🔔 Browser alerts ON — ChainShield will warn you here instantly.':'Browser alerts blocked. Allow notifications in browser settings, or rely on voice alerts.';
+if(perm==='granted')fireAlert('ChainShield alerts on','You will be warned before you send to a reported wallet.')};
+if($('testAlertBtn'))$('testAlertBtn').onclick=()=>fireAlert('Test alert from ChainShield','Alerts are working. Check before you send.');
+if($('recheckWatchBtn'))$('recheckWatchBtn').onclick=()=>{renderWatch();
+const hits=watchlist.map(watchHit).filter(Boolean);
+if(hits.length)fireAlert('Warning. '+hits.length+' watched wallet reported','Do not send money. Open ChainShield to see details.');
+else $('alertMsg').textContent='✓ Re-checked '+watchlist.length+' watched wallet(s) — no new reports.'};
+if('Notification'in window&&Notification.permission==='granted'&&$('notifyStatus'))
+$('notifyStatus').textContent='🔔 Browser alerts ON — ChainShield will warn you here instantly.';
+renderWatch();
+
+/* ── V4 API endpoints ── */
+document.querySelectorAll('[data-endpoint]').forEach(b=>b.onclick=async()=>{
+const ep=b.dataset.endpoint;$('apiOut').textContent='GET '+ep+'\nChecking…';
+try{const r=await fetch(ep);const d=await r.json();
+$('apiOut').textContent='GET '+ep+'\n'+r.status+' · backend database\n\n'+JSON.stringify(d,null,2)}
+catch(e){$('apiOut').textContent='GET '+ep+'\nBrowser mode — this endpoint answers on the live Netlify site.\n\nRegistry totals right now: '+records.length+' reports · '+records.reduce((s,r)=>s+Number(r.victims||0),0)+' victims · '+inr(records.reduce((s,r)=>s+Number(r.loss||0),0))+' documented loss.'}});
+if($('copyApiBtn'))$('copyApiBtn').onclick=async()=>{
+const text='ChainShield API\nGET /api/check?address=0x…\nGET /api/reports\nGET /api/stats\nGET /api/health\nPOST /api/report\nPOST /api/alerts';
+try{await navigator.clipboard.writeText(text);$('copyApiBtn').textContent='✓ Endpoints copied'}catch(e){$('copyApiBtn').textContent='Copy failed'}
+setTimeout(()=>$('copyApiBtn').textContent='📋 Copy API base endpoints',2200)};
+
+/* keep map/hubs/watch in sync after data loads */
+const _renderStats=renderStats;
+renderStats=function(){_renderStats();renderHubs();renderWatch();refreshWallet()};
+renderHubs();
